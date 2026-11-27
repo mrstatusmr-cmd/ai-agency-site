@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAI Systems — Custom AI Websites, Chatbots & Workflow Automation</title>
+  <meta name="description" content="We build high-converting AI websites, 24/7 lead-capture chatbots, and custom workflow automations that save hours and book more clients." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            slateDark: '#060913',
+            cardDark: '#0D1326',
+            accentBlue: '#3B82F6',
+            accentViolet: '#8B5CF6',
+          },
+          boxShadow: {
+            glow: '0 0 35px -5px rgba(99, 102, 241, 0.45)',
+            glowSm: '0 0 20px -3px rgba(59, 130, 246, 0.4)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #060913;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Background Grid */
+    .bg-grid {
+      background-size: 44px 44px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Glassmorphism Surface */
+    .glass {
+      background: rgba(13, 19, 38, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-hover {
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .glass-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.45);
+      box-shadow: 0 12px 35px -10px rgba(99, 102, 241, 0.3);
+    }
+
+    /* Gradient Text */
+    .text-gradient {
+      background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 50%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: all 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar for Chat Widget */
+    .chat-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-grid antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Ambient Top Glow -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 -z-10 flex justify-center overflow-hidden">
+    <div class="h-[420px] w-[820px] -translate-y-1/2 rounded-full bg-gradient-to-tr from-blue-600/25 via-violet-600/20 to-cyan-500/15 blur-[120px]"></div>
+  </div>
+
+  <!-- 1. STICKY NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <!-- Brand Logo (Replace "NexusAI" with your agency name) -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 shadow-glowSm">
+          <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <span class="font-display text-xl font-extrabold tracking-tight text-white">
+          Nexus<span class="text-gradient">AI</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#services" class="hover:text-white transition">Services</a>
+        <a href="#how-it-works" class="hover:text-white transition">How It Works</a>
+        <button onclick="openChatWidget()" class="hover:text-white transition flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Live Demo
+        </button>
+        <a href="#pricing" class="hover:text-white transition">Pricing</a>
+        <a href="#faq" class="hover:text-white transition">FAQ</a>
+      </nav>
+
+      <!-- Desktop CTA + Mobile Hamburger -->
+      <div class="flex items-center gap-3">
+        <a href="#contact" class="hidden sm:inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-glowSm hover:from-blue-500 hover:to-violet-500 transition">
+          Book Free AI Audit
+        </a>
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#080C1A] px-6 py-5 space-y-4">
+      <a href="#services" class="block text-sm font-medium text-slate-300 hover:text-white">Services</a>
+      <a href="#how-it-works" class="block text-sm font-medium text-slate-300 hover:text-white">How It Works</a>
+      <button onclick="openChatWidget(); toggleMobileMenu();" class="block text-left text-sm font-medium text-emerald-400">Try Live AI Demo</button>
+      <a href="#pricing" class="block text-sm font-medium text-slate-300 hover:text-white">Pricing</a>
+      <a href="#faq" class="block text-sm font-medium text-slate-300 hover:text-white">FAQ</a>
+      <a href="#contact" class="block w-full text-center rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white">
+        Book Free AI Audit
+      </a>
+    </div>
+  </header>
+
+  <!-- 2. HERO SECTION -->
+  <section class="relative pt-16 pb-20 lg:pt-24 lg:pb-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-12 lg:grid-cols-12">
+        
+        <!-- Left Copy Column -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold text-blue-300 mb-6">
+            <span class="h-2 w-2 rounded-full bg-blue-400 animate-ping"></span>
+            AI Systems & Conversion Web Engineering
+          </div>
+
+          <h1 class="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.12]">
+            Turn Website Traffic Into <span class="text-gradient">Booked Revenue</span> On Autopilot.
+          </h1>
+
+          <p class="mt-6 max-w-2xl mx-auto lg:mx-0 text-base sm:text-lg text-slate-400 leading-relaxed">
+            Stop losing qualified leads to slow follow-ups and manual admin work. We build lightning-fast websites, 24/7 trained AI chatbots, and automated workflows (Make, n8n, Zapier) that save 15+ hours every week.
+          </p>
+
+          <!-- Dual CTA Buttons -->
+          <div class="mt-9 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <a href="#contact" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-7 py-4 text-sm sm:text-base font-semibold text-white shadow-glow hover:from-blue-500 hover:to-violet-500 transition">
+              Get a Free Quote
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+            <button onclick="openChatWidget()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl glass px-7 py-4 text-sm sm:text-base font-semibold text-slate-200 hover:border-blue-400/50 hover:text-white transition">
+              <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              Try Live AI Demo
+            </button>
+          </div>
+
+          <!-- Trust Metrics Strip -->
+          <div class="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-8 max-w-lg mx-auto lg:mx-0">
+            <div>
+              <p class="font-display text-2xl font-bold text-white">&lt; 30 sec</p>
+              <p class="text-xs text-slate-400 mt-0.5">AI Lead Response</p>
+            </div>
+            <div>
+              <p class="font-display text-2xl font-bold text-white">15+ hrs</p>
+              <p class="text-xs text-slate-400 mt-0.5">Saved Weekly / Client</p>
+            </div>
+            <div>
+              <p class="font-display text-2xl font-bold text-white">24/7/365</p>
+              <p class="text-xs text-slate-400 mt-0.5">Automated Booking</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual CSS Dashboard Mockup -->
+        <div class="lg:col-span-5">
+          <div class="relative mx-auto max-w-md lg:max-w-none">
+            <!-- Decorative Back Glow -->
+            <div class="absolute -inset-2 rounded-3xl bg-gradient-to-r from-blue-600/30 to-violet-600/30 blur-2xl"></div>
+
+            <!-- Main Glass Dashboard Card -->
+            <div class="relative rounded-2xl glass p-5 sm:p-6 shadow-2xl">
+              <!-- Window Header -->
+              <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div class="flex items-center gap-2">
+                  <span class="h-3 w-3 rounded-full bg-rose-500/80"></span>
+                  <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+                  <span class="h-3 w-3 rounded-full bg-emerald-500/80"></span>
+                  <span class="ml-2 text-xs font-medium text-slate-400">AI Lead Engine • Live Pipeline</span>
+                </div>
+                <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400 border border-emerald-500/30">
+                  ● Active
+                </span>
+              </div>
+
+              <!-- Live Simulated Activity Cards -->
+              <div class="mt-5 space-y-3.5">
+                <!-- Step 1 -->
+                <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3.5 flex items-start gap-3">
+                  <div class="rounded-lg bg-blue-500/20 p-2 text-blue-400 mt-0.5">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                    </svg>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs font-semibold text-white">Website AI Chatbot Qualified Lead</p>
+                      <span class="text-[11px] text-slate-500">Just now</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">"Looking for a custom site + CRM automation for our dental clinic."</p>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3.5 flex items-start gap-3">
+                  <div class="rounded-lg bg-violet-500/20 p-2 text-violet-400 mt-0.5">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs font-semibold text-white">Make.com + OpenAI Workflow Triggered</p>
+                      <span class="text-[11px] text-violet-400">0.8s</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">Lead scored (94/100) → Synced to HubSpot → WhatsApp alert sent.</p>
+                  </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="rounded-xl bg-gradient-to-r from-blue-600/20 to-violet-600/20 border border-blue-400/30 p-3.5 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="rounded-lg bg-emerald-500/20 p-2 text-emerald-400">
+                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-xs font-bold text-white">Strategy Call Automatically Booked</p>
+                      <p class="text-[11px] text-slate-300">Tomorrow at 2:00 PM • Est. Value: $1,800</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Bar -->
+              <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                <span>Conversion Lift: <strong class="text-emerald-400">+42%</strong></span>
+                <span>Manual Work: <strong class="text-blue-400">0 mins</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SERVICES GRID (3 CORE PILLARS) -->
+  <section id="services" class="py-20 border-t border-white/5">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Our Core Solutions</span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+          Everything You Need to Capture & Convert Leads Automatically
+        </h2>
+        <p class="mt-4 text-slate-400">
+          We combine high-converting web design with practical AI infrastructure—built cleanly so you own 100% of your assets.
+        </p>
+      </div>
+
+      <div class="mt-14 grid gap-8 md:grid-cols-3">
+        <!-- Service 1 -->
+        <div class="glass glass-hover rounded-2xl p-8 reveal">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/30">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="mt-6 font-display text-xl font-bold text-white">AI-Powered Websites</h3>
+          <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+            Fast, modern, SEO-ready websites engineered around conversion psychology—not bloated templates that slow your business down.
+          </p>
+          <ul class="mt-6 space-y-2.5 text-xs text-slate-300">
+            <li class="flex items-center gap-2"><span class="text-blue-400">✓</span> Mobile-first responsive UI/UX</li>
+            <li class="flex items-center gap-2"><span class="text-blue-400">✓</span> Sub-second load speed & technical SEO</li>
+            <li class="flex items-center gap-2"><span class="text-blue-400">✓</span> Built-in lead capture & calendar booking</li>
+          </ul>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="glass glass-hover rounded-2xl p-8 reveal relative border-violet-500/30">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400 border border-violet-500/30">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+          </div>
+          <h3 class="mt-6 font-display text-xl font-bold text-white">Custom AI Chatbots</h3>
+          <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+            24/7 intelligent assistants trained strictly on your business data, SOPs, and pricing to answer questions and book appointments.
+          </p>
+          <ul class="mt-6 space-y-2.5 text-xs text-slate-300">
+            <li class="flex items-center gap-2"><span class="text-violet-400">✓</span> Trained on your website, PDFs & FAQs</li>
+            <li class="flex items-center gap-2"><span class="text-violet-400">✓</span> Automatic lead qualification & CRM sync</li>
+            <li class="flex items-center gap-2"><span class="text-violet-400">✓</span> Website, WhatsApp & Instagram deployment</li>
+          </ul>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="glass glass-hover rounded-2xl p-8 reveal">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <h3 class="mt-6 font-display text-xl font-bold text-white">AI Workflow Automation</h3>
+          <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+            Connect your CRM, email, WhatsApp, and internal tools using Make.com, n8n, Zapier, and OpenAI to eliminate repetitive busywork.
+          </p>
+          <ul class="mt-6 space-y-2.5 text-xs text-slate-300">
+            <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Instant speed-to-lead email & WhatsApp follow-ups</li>
+            <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> Automated proposals, invoicing & onboarding</li>
+            <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span> AI email triage & data extraction pipelines</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. HOW IT WORKS (3-STEP PROCESS) -->
+  <section id="how-it-works" class="py-20 border-t border-white/5 bg-white/[0.01]">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-violet-400">Simple & Transparent</span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+          From Idea to Live AI System in Days
+        </h2>
+      </div>
+
+      <div class="mt-14 grid gap-8 md:grid-cols-3">
+        <!-- Step 1 -->
+        <div class="glass rounded-2xl p-8 relative reveal">
+          <span class="font-display text-4xl font-extrabold text-blue-500/25">01</span>
+          <h3 class="mt-3 font-display text-xl font-bold text-white">Discovery & AI Audit</h3>
+          <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+            We review your current website and manual workflows to pinpoint where leads are leaking and map out a fixed-price ROI roadmap.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="glass rounded-2xl p-8 relative reveal">
+          <span class="font-display text-4xl font-extrabold text-violet-500/25">02</span>
+          <h3 class="mt-3 font-display text-xl font-bold text-white">Custom Build & Training</h3>
+          <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+            We design your site, train your AI assistant on your exact business knowledge, and wire up Make/n8n/Zapier automations with error handling.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="glass rounded-2xl p-8 relative reveal">
+          <span class="font-display text-4xl font-extrabold text-emerald-500/25">03</span>
+          <h3 class="mt-3 font-display text-xl font-bold text-white">Launch, Handover & Support</h3>
+          <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+            We deploy everything live under your own accounts, deliver a step-by-step video walkthrough, and provide post-launch optimization support.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TRANSPARENT STARTING PACKAGES / PRICING CARDS -->
+  <section id="pricing" class="py-20 border-t border-white/5">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Clear Investment</span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
+          Packages Built for Measurable ROI
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-400">
+          One-time build fees. You own 100% of the code, workflows, and accounts with zero agency lock-in.
+        </p>
+      </div>
+
+      <div class="mt-14 grid gap-8 lg:grid-cols-3 items-stretch">
+        <!-- Tier 1: Starter -->
+        <div class="glass rounded-2xl p-8 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-xl font-bold text-white">Starter</h3>
+              <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-300">Quick Win</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">Best for solo founders & local businesses launching fast.</p>
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="font-display text-4xl font-extrabold text-white">$299</span>
+              <span class="text-xs text-slate-400">/ one-time</span>
+            </div>
+
+            <ul class="mt-8 space-y-3.5 text-sm text-slate-300">
+              <li class="flex items-start gap-2.5"><span class="text-blue-400 font-bold">✓</span> High-converting 1-page landing website OR custom AI FAQ chatbot</li>
+              <li class="flex items-start gap-2.5"><span class="text-blue-400 font-bold">✓</span> Mobile-responsive design & speed optimization</li>
+              <li class="flex items-start gap-2.5"><span class="text-blue-400 font-bold">✓</span> Direct email & WhatsApp lead notifications</li>
+              <li class="flex items-start gap-2.5"><span class="text-blue-400 font-bold">✓</span> 4-day delivery + Loom walkthrough</li>
+            </ul>
+          </div>
+
+          <button onclick="selectPlan('Starter ($299)')" class="mt-8 w-full rounded-xl border border-white/15 bg-white/5 py-3.5 text-sm font-semibold text-white hover:bg-white/10 hover:border-blue-400/50 transition">
+            Select Starter Plan
+          </button>
+        </div>
+
+        <!-- Tier 2: Growth (Most Popular) -->
+        <div class="relative rounded-2xl bg-gradient-to-b from-blue-600/20 to-violet-600/15 border-2 border-violet-500 p-8 flex flex-col justify-between shadow-glow reveal">
+          <div class="absolute -top-3.5 right-6 rounded-full bg-gradient-to-r from-blue-600 to-violet-600 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+            Most Popular
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-xl font-bold text-white">Growth Engine</h3>
+            </div>
+            <p class="mt-2 text-xs text-slate-300">Complete website + AI lead capture & CRM automation.</p>
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="font-display text-4xl font-extrabold text-white">$699</span>
+              <span class="text-xs text-slate-300">/ one-time</span>
+            </div>
+
+            <ul class="mt-8 space-y-3.5 text-sm text-slate-200">
+              <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span> Up to 5-page custom high-converting website</li>
+              <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span> Custom AI Sales & Support Chatbot trained on your docs</li>
+              <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span> Automated CRM + Calendar booking workflow (Make/Zapier)</li>
+              <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span> On-page SEO setup & analytics tracking</li>
+              <li class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold">✓</span> 14 days priority post-launch support</li>
+            </ul>
+          </div>
+
+          <button onclick="selectPlan('Growth Engine ($699)')" class="mt-8 w-full rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 py-3.5 text-sm font-semibold text-white shadow-glowSm hover:from-blue-500 hover:to-violet-500 transition">
+            Select Growth Plan
+          </button>
+        </div>
+
+        <!-- Tier 3: Custom Enterprise -->
+        <div class="glass rounded-2xl p-8 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-xl font-bold text-white">Custom Enterprise</h3>
+              <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-300">Full Scale</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">Tailored multi-workflow AI infrastructure for scaling teams.</p>
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="font-display text-4xl font-extrabold text-white">$1,499+</span>
+              <span class="text-xs text-slate-400">/ custom</span>
+            </div>
+
+            <ul class="mt-8 space-y-3.5 text-sm text-slate-300">
+              <li class="flex items-start gap-2.5"><span class="text-violet-400 font-bold">✓</span> Full custom web application or multi-page platform</li>
+              <li class="flex items-start gap-2.5"><span class="text-violet-400 font-bold">✓</span> Multi-channel AI agents (Web + WhatsApp + Email)</li>
+              <li class="flex items-start gap-2.5"><span class="text-violet-400 font-bold">✓</span> Complex n8n / Make.com / custom OpenAI API pipelines</li>
+              <li class="flex items-start gap-2.5"><span class="text-violet-400 font-bold">✓</span> 30 days dedicated support & team training</li>
+            </ul>
+          </div>
+
+          <button onclick="selectPlan('Custom Enterprise ($1,499+)')" class="mt-8 w-full rounded-xl border border-white/15 bg-white/5 py-3.5 text-sm font-semibold text-white hover:bg-white/10 hover:border-violet-400/50 transition">
+            Request Custom Scope
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. WORKING CONTACT & LEAD CAPTURE FORM -->
+  <section id="contact" class="py-20 border-t border-white/5 bg-white/[0.01]">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="glass rounded-3xl p-8 sm:p-12 shadow-2xl reveal">
+        <div class="text-center max-w-xl mx-auto">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Free 15-Minute AI Audit</span>
+          <h2 class="mt-2 font-display text-3xl font-extrabold text-white">
+            Tell Us What You Want to Build or Automate
+          </h2>
+          <p class="mt-3 text-sm text-slate-400">
+            Fill out the form below for a custom proposal within 4 hours—or message us directly on WhatsApp.
+          </p>
+        </div>
+
+        <!-- WEB3FORMS FORM: Replace YOUR_WEB3FORMS_ACCESS_KEY_HERE with your free key from web3forms.com -->
+        <form id="lead-form" action="https://api.web3forms.com/submit" method="POST" class="mt-10 space-y-6">
+          <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY_HERE" />
+          <input type="hidden" name="subject" value="New AI Agency Website Inquiry" />
+          <input type="checkbox" name="botcheck" class="hidden" style="display: none;" />
+
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Your Name *</label>
+              <input type="text" id="name" name="name" required placeholder="Alex Morgan"
+                class="w-full rounded-xl bg-slate-900/90 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Work Email *</label>
+              <input type="email" id="email" name="email" required placeholder="alex@company.com"
+                class="w-full rounded-xl bg-slate-900/90 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label for="plan-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Service / Package</label>
+              <select id="plan-select" name="selected_package"
+                class="w-full rounded-xl bg-slate-900/90 border border-white/10 px-4 py-3 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                <option value="Free AI Audit / Not Sure Yet">Free AI Audit / Not Sure Yet</option>
+                <option value="Starter ($299)">Starter ($299) — Landing Page or AI Bot</option>
+                <option value="Growth Engine ($699)">Growth Engine ($699) — Full Website + AI</option>
+                <option value="Custom Enterprise ($1,499+)">Custom Enterprise ($1,499+)</option>
+              </select>
+            </div>
+            <div>
+              <label for="website" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Current Website (Optional)</label>
+              <input type="text" id="website" name="website" placeholder="https://yourbusiness.com"
+                class="w-full rounded-xl bg-slate-900/90 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="message" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Project Goals & Bottlenecks *</label>
+            <textarea id="message" name="message" rows="4" required placeholder="Tell us about your business and what you want to build or automate..."
+              class="w-full rounded-xl bg-slate-900/90 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <button type="submit" id="submit-btn"
+              class="w-full sm:flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 py-4 text-sm font-bold text-white shadow-glow hover:from-blue-500 hover:to-violet-500 transition">
+              Send Free Audit Request →
+            </button>
+
+            <!-- WhatsApp Click-to-Chat Button (Replace 15551234567 with your country code + phone number) -->
+            <a href="https://wa.me/+923146337823?text=Hi!%20I%20visited%20your%20website%20and%20would%20like%20to%20discuss%20an%20AI%20/%20Website%20project."
+               target="_blank" rel="noopener noreferrer"
+               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-6 py-4 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/20 transition">
+              <span>Chat on WhatsApp</span>
+            </a>
+          </div>
+
+          <!-- Form Feedback Banner -->
+          <div id="form-status" class="hidden rounded-xl p-4 text-center text-sm font-medium"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FAQ ACCORDION -->
+  <section id="faq" class="py-20 border-t border-white/5">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-violet-400">Got Questions?</span>
+        <h2 class="mt-2 font-display text-3xl font-extrabold text-white">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="mt-12 space-y-4 reveal" id="faq-container">
+        <!-- FAQ 1 -->
+        <div class="glass rounded-2xl overflow-hidden">
+          <button class="faq-btn flex w-full items-center justify-between px-6 py-5 text-left text-sm sm:text-base font-semibold text-white">
+            <span>How fast can you launch my website or AI automation?</span>
+            <span class="faq-icon text-blue-400 text-xl font-bold transition-transform">+</span>
+          </button>
+          <div class="faq-content hidden px-6 pb-5 text-sm text-slate-400 leading-relaxed">
+            Starter projects (landing pages or single AI chatbots) typically launch in 3–4 business days. Full multi-page Growth websites with CRM automations take 7–10 business days.
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="glass rounded-2xl overflow-hidden">
+          <button class="faq-btn flex w-full items-center justify-between px-6 py-5 text-left text-sm sm:text-base font-semibold text-white">
+            <span>Are there any ongoing monthly retainer fees?</span>
+            <span class="faq-icon text-blue-400 text-xl font-bold transition-transform">+</span>
+          </button>
+          <div class="faq-content hidden px-6 pb-5 text-sm text-slate-400 leading-relaxed">
+            No mandatory retainers. We build everything under your own accounts so you own 100% of the assets. You only pay standard third-party usage costs (such as OpenAI API or Make.com, usually $5–$25/month for most small businesses).
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="glass rounded-2xl overflow-hidden">
+          <button class="faq-btn flex w-full items-center justify-between px-6 py-5 text-left text-sm sm:text-base font-semibold text-white">
+            <span>Will the AI chatbot give accurate answers about my business?</span>
+            <span class="faq-icon text-blue-400 text-xl font-bold transition-transform">+</span>
+          </button>
+          <div class="faq-content hidden px-6 pb-5 text-sm text-slate-400 leading-relaxed">
+            Yes. We engineer strict system guardrails and retrieval knowledge bases using your approved website pages, pricing sheets, and PDFs—ensuring the AI stays on-brand and captures leads instead of guessing.
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="glass rounded-2xl overflow-hidden">
+          <button class="faq-btn flex w-full items-center justify-between px-6 py-5 text-left text-sm sm:text-base font-semibold text-white">
+            <span>Can we hire you safely through Fiverr or directly via invoice?</span>
+            <span class="faq-icon text-blue-400 text-xl font-bold transition-transform">+</span>
+          </button>
+          <div class="faq-content hidden px-6 pb-5 text-sm text-slate-400 leading-relaxed">
+            Both! If you prefer escrow milestone protection, you can book us directly through our official Fiverr profile linked in the footer, or we can kick off directly via milestone invoice.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFESSIONAL FOOTER -->
+  <footer class="border-t border-white/10 bg-[#04060E] py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-violet-600">
+            <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <span class="font-display text-lg font-extrabold text-white">NexusAI</span>
+          <span class="text-xs text-slate-500 ml-2">© 2026 All Rights Reserved.</span>
+        </div>
+
+        <!-- Social & Marketplace Links (Update href URLs with your real links) -->
+        <div class="flex flex-wrap items-center gap-6 text-sm font-medium text-slate-400">
+          <a href="https://www.fiverr.com/yourusername" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">Fiverr Profile</a>
+          <a href="https://www.linkedin.com/in/yourusername" target="_blank" rel="noopener noreferrer" class="hover:text-blue-400 transition">LinkedIn</a>
+          <a href="https://wa.me/+923146337823" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">WhatsApp</a>
+          <a href="#contact" class="hover:text-white transition">Book Audit</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 4. INTERACTIVE LIVE AI CHATBOT WIDGET (FLOATING DEMO) -->
+  <div id="ai-chat-wrapper" class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    
+    <!-- Chat Window (Hidden by default) -->
+    <div id="chat-window" class="hidden mb-4 w-[340px] sm:w-[380px] rounded-2xl glass border border-violet-500/40 shadow-2xl overflow-hidden flex flex-col">
+      <!-- Chat Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="h-8 w-8 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-xs">AI</div>
+          <div>
+            <p class="text-sm font-bold text-white leading-tight">NexusAI Assistant</p>
+            <p class="text-[11px] text-blue-100 flex items-center gap-1">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span> Interactive Lead Demo
+            </p>
+          </div>
+        </div>
+        <button onclick="closeChatWidget()" aria-label="Close Chat" class="text-white/80 hover:text-white text-lg font-bold px-1">✕</button>
+      </div>
+
+      <!-- Chat Messages Area -->
+      <div id="chat-messages" class="chat-scroll h-80 overflow-y-auto p-4 space-y-3 bg-[#080D1E]/95 text-xs sm:text-sm">
+        <!-- Initial Greeting injected by JS -->
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div id="chat-quick-replies" class="px-3 py-2 bg-[#0A1024] border-t border-white/5 flex flex-wrap gap-1.5">
+        <button onclick="handleQuickReply('Pricing & Packages')" class="rounded-full bg-white/10 hover:bg-blue-600/40 px-2.5 py-1 text-[11px] text-slate-200 transition">💰 Pricing</button>
+        <button onclick="handleQuickReply('AI Chatbot for my site')" class="rounded-full bg-white/10 hover:bg-blue-600/40 px-2.5 py-1 text-[11px] text-slate-200 transition">🤖 AI Chatbots</button>
+        <button onclick="handleQuickReply('Workflow Automation')" class="rounded-full bg-white/10 hover:bg-blue-600/40 px-2.5 py-1 text-[11px] text-slate-200 transition">⚡ Automations</button>
+        <button onclick="handleQuickReply('Book a Free Audit')" class="rounded-full bg-emerald-500/20 border border-emerald-500/30 hover:bg-emerald-500/30 px-2.5 py-1 text-[11px] text-emerald-300 transition">📅 Get Quote</button>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <form id="chat-form" class="border-t border-white/10 bg-[#060913] p-2.5 flex items-center gap-2">
+        <input type="text" id="chat-input" placeholder="Ask about websites, bots, or pricing..." autocomplete="off"
+          class="flex-1 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
+        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-semibold text-white transition">
+          Send
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Trigger Bubble -->
+    <button id="chat-toggle-btn" onclick="toggleChatWidget()"
+      class="group flex items-center gap-2.5 rounded-full bg-gradient-to-r from-blue-600 to-violet-600 px-5 py-3.5 text-sm font-semibold text-white shadow-glow hover:scale-105 transition">
+      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+      </svg>
+      <span>Test Live AI Bot</span>
+    </button>
+  </div>
+
+  <!-- JAVASCRIPT: Interactivity, Scroll Animations, Form Submission & AI Chat Simulator -->
+  <script>
+    // 1. Mobile Navigation Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    function toggleMobileMenu() {
+      mobileMenu.classList.toggle('hidden');
+    }
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+
+    // 2. Scroll Reveal Observer
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.12 });
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // 3. Pricing Plan Selector -> Pre-fills Contact Form & Scrolls Smoothly
+    function selectPlan(planName) {
+      const selectEl = document.getElementById('plan-select');
+      for (let i = 0; i < selectEl.options.length; i++) {
+        if (selectEl.options[i].value === planName) {
+          selectEl.selectedIndex = i;
+          break;
+        }
+      }
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.getElementById('name').focus(), 600);
+    }
+
+    // 4. FAQ Accordion Logic
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-icon');
+        const isOpen = !content.classList.contains('hidden');
+
+        // Close all
+        document.querySelectorAll('.faq-content').forEach(c => c.classList.add('hidden'));
+        document.querySelectorAll('.faq-icon').forEach(i => i.textContent = '+');
+
+        if (!isOpen) {
+          content.classList.remove('hidden');
+          icon.textContent = '−';
+        }
+      });
+    });
+
+    // 5. Web3Forms AJAX Submission Handler
+    const leadForm = document.getElementById('lead-form');
+    const formStatus = document.getElementById('form-status');
+    const submitBtn = document.getElementById('submit-btn');
+
+    leadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(leadForm);
+      const accessKey = formData.get('access_key');
+
+      // Helpful safeguard if user hasn't pasted their Web3Forms key yet
+      if (accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY_HERE') {
+        formStatus.className = 'rounded-xl p-4 text-center text-sm font-medium bg-amber-500/15 border border-amber-500/40 text-amber-200';
+        formStatus.innerHTML = 'Demo Mode: Replace <code>YOUR_WEB3FORMS_ACCESS_KEY_HERE</code> in <code>index.html</code> with your free Web3Forms key to receive real emails!';
+        formStatus.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending Request...';
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          formStatus.className = 'rounded-xl p-4 text-center text-sm font-medium bg-emerald-500/15 border border-emerald-500/40 text-emerald-300';
+          formStatus.textContent = '✓ Request received! We will review your details and reply within 4 hours.';
+          formStatus.classList.remove('hidden');
+          leadForm.reset();
+        } else {
+          throw new Error(data.message || 'Submission failed');
+        }
+      } catch (err) {
+        formStatus.className = 'rounded-xl p-4 text-center text-sm font-medium bg-rose-500/15 border border-rose-500/40 text-rose-300';
+        formStatus.textContent = 'Something went wrong. Please message us directly via WhatsApp!';
+        formStatus.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Free Audit Request →';
+      }
+    });
+
+    // 6. Interactive Live AI Chatbot Widget (Simulated Lead-Capture Assistant)
+    const chatWindow = document.getElementById('chat-window');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    let chatInitialized = false;
+    let leadStage = 'idle'; // 'idle' -> 'ask_name' -> 'ask_email' -> 'captured'
+    let capturedLead = { name: '', email: '' };
+
+    function appendMessage(sender, text) {
+      const wrapper = document.createElement('div');
+      wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user'
+        ? 'max-w-[82%] rounded-2xl rounded-br-sm bg-blue-600 px-3.5 py-2.5 text-white leading-relaxed'
+        : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-white/10 border border-white/10 px-3.5 py-2.5 text-slate-200 leading-relaxed';
+      bubble.innerHTML = text;
+
+      wrapper.appendChild(bubble);
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function openChatWidget() {
+      chatWindow.classList.remove('hidden');
+      if (!chatInitialized) {
+        chatInitialized = true;
+        appendMessage('bot', "👋 Hi! I'm the <strong>NexusAI Demo Assistant</strong>. Ask me about our AI websites, custom chatbots, automations, or pricing—or tap a button below!");
+      }
+      chatInput.focus();
+    }
+
+    function closeChatWidget() {
+      chatWindow.classList.add('hidden');
+    }
+
+    function toggleChatWidget() {
+      if (chatWindow.classList.contains('hidden')) {
+        openChatWidget();
+      } else {
+        closeChatWidget();
+      }
+    }
+
+    function handleQuickReply(text) {
+      chatInput.value = text;
+      chatForm.dispatchEvent(new Event('submit'));
+    }
+
+    function generateBotResponse(userText) {
+      const msg = userText.toLowerCase();
+
+      // Lead Capture Flow
+      if (leadStage === 'ask_name') {
+        capturedLead.name = userText.trim();
+        leadStage = 'ask_email';
+        return `Nice to meet you, <strong>${capturedLead.name}</strong>! What is the best <strong>email address</strong> to send your free AI audit & quote to?`;
+      }
+
+      if (leadStage === 'ask_email') {
+        if (!userText.includes('@') || !userText.includes('.')) {
+          return "Please enter a valid email address (e.g., name@company.com) so we can send your custom roadmap.";
+        }
+        capturedLead.email = userText.trim();
+        leadStage = 'captured';
+
+        // Pre-fill main contact form automatically with captured lead!
+        document.getElementById('name').value = capturedLead.name;
+        document.getElementById('email').value = capturedLead.email;
+
+        return `✅ Awesome, <strong>${capturedLead.name}</strong>! I've logged <strong>${capturedLead.email}</strong> and pre-filled our audit form for you. Expect a tailored proposal within 4 hours!`;
+      }
+
+      // Intent Matching
+      if (msg.includes('price') || msg.includes('pricing') || msg.includes('cost') || msg.includes('package')) {
+        return "Our one-time packages start at:<br>• <strong>Starter ($299):</strong> Landing page or FAQ bot<br>• <strong>Growth ($699):</strong> 5-page site + AI chatbot + CRM sync<br>• <strong>Enterprise ($1,499+):</strong> Custom multi-agent systems.<br><br>Want me to reserve a free audit for you?";
+      }
+      if (msg.includes('chatbot') || msg.includes('bot')) {
+        return "We build 24/7 AI chatbots trained on your exact website & PDFs that answer questions, qualify visitors, and sync leads directly to your CRM or WhatsApp. Want to see how one would work for your business?";
+      }
+      if (msg.includes('automat') || msg.includes('make') || msg.includes('n8n') || msg.includes('zapier')) {
+        return "We connect tools like HubSpot, Gmail, WhatsApp, Shopify, and OpenAI using Make.com, n8n, or Zapier—saving 15+ hours of manual admin every week. What task do you want to automate first?";
+      }
+      if (msg.includes('website') || msg.includes('web') || msg.includes('site')) {
+        return "We build fast, mobile-first conversion websites with built-in AI chat and calendar booking in 4–7 days. Would you like a free quote for your site?";
+      }
+      if (msg.includes('yes') || msg.includes('quote') || msg.includes('audit') || msg.includes('book') || msg.includes('start')) {
+        leadStage = 'ask_name';
+        return "Let's get your free audit started! First, what is your <strong>full name</strong>?";
+      }
+
+      leadStage = 'ask_name';
+      return "We can definitely build a custom AI & web solution for that! To send you a tailored breakdown and timeline, what is your <strong>first name</strong>?";
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      appendMessage('user', text);
+      chatInput.value = '';
+
+      setTimeout(() => {
+        const reply = generateBotResponse(text);
+        appendMessage('bot', reply);
+      }, 450);
+    });
+  </script>
+</body>
+</html>
